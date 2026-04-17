@@ -1,0 +1,72 @@
+#ifndef LIVEE2FS
+
+#define LIVEE2FS
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#define LEXT2_SUPERCLUSTER_START 0x400
+#define LEXT2_SUPERCLUSTER_END   0x7ff
+#define LEXT2__SECTOR_SIZE   512
+
+typedef struct __attribute__((packed)) _superblock_fields {
+	uint32_t total_inodes;
+	uint32_t total_blocks;
+	uint32_t superuser_reserved_blocks;
+	uint32_t total_unallocated_blocks;
+	uint32_t total_unallocated_inodes;
+	uint32_t superblock_number;
+	uint32_t block_size;
+	uint32_t fragment_size;
+	uint32_t blocks_per_group;
+	uint32_t fragments_per_group;
+	uint32_t inodes_per_group;
+	uint32_t last_mount_time;
+	uint32_t last_written_time;
+	uint16_t mounts_since_check;
+	uint16_t mounts_allow_before_check;
+	uint16_t ext2_signature;
+	uint16_t fs_state;
+	uint16_t error_action;
+	uint16_t version_minor;
+	uint32_t last_check_time;
+	uint32_t time_between_checks;
+	uint32_t os_id;
+	uint32_t ver_major;
+	uint16_t reserved_user;
+	uint16_t reserved_group;
+	// extended superblock fields
+	uint32_t first_unreserved_inode;
+	uint16_t inode_struct_size;
+	uint16_t this_blockgroup;
+	uint32_t optional_features;
+	uint32_t required_features;
+	uint32_t readonly_features;
+	char filesystem_id[16];
+	char volume_name[16];
+	char last_mounted_path[64];
+	uint32_t compression_used;
+	uint8_t file_blocks_preallocated;
+	uint8_t directory_blocks_preallocated;
+	uint16_t xxxxxxxxxx; //reserved
+	char journal_id[16];
+	uint32_t journal_inode;
+	uint32_t journal_device;
+	uint32_t ophaned_inode_head;
+} superblock_fields;
+
+typedef union {
+	superblock_fields sbf;
+	uint8_t buffer[1024];
+} superblock;
+
+typedef struct _le2fs {
+	FILE *fs;
+	superblock sb;
+} le2fs;
+
+le2fs *le2fs_openfs(char *filename);
+void le2fs_closefs(le2fs *fs);
+int le2fs_read_sector(le2fs *fs, uint32_t sector, uint8_t *buffer);
+int le2fs_read_block(le2fs *fs, uint32_t block, uint8_t *buffer);
+#endif
